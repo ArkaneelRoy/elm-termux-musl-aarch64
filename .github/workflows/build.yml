@@ -1,0 +1,49 @@
+name: Build Static ARM64 Elm Binary
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-elm-arm64:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: alpine:latest
+
+    steps:
+      - name: Install GHC, Cabal & static libs
+        run: |
+          apk add --no-cache \
+            ghc cabal musl-dev gmp-dev gmp-static \
+            zlib-dev zlib-static ncurses-dev ncurses-static \
+            libffi-dev git binutils
+
+      - name: Clone Elm 0.19.1 compiler
+        run: |
+          git clone --branch 0.19.1 --depth 1 https://github.com/elm/compiler.git /tmp/elm-compiler
+
+      - name: Build static Elm binary
+        working-directory: /tmp/elm-compiler
+        run: |
+          cabal update
+          cabal build exe:elm \
+            --enable-executable-static \
+            --ghc-options="-O2 -optl-static"
+          mkdir -p "$GITHUB_WORKSPACE/build"
+          cp "$(cabal list-bin exe:elm)" "$GITHUB_WORKSPACE/build/elm-aarch64-static"
+          strip "$GITHUB_WORKSPACE/build/elm-aarch64-static"
+
+      - name: Checkout repo and commit binary to /build
+        uses: actions/checkout@v4
+        with:
+          clean: false
+
+      - name: Push binary to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build/elm-aarch64-static
+          git commit -m "build: add static aarch64 elm 0.19.1 binary"
+          git push
