@@ -13,12 +13,15 @@ jobs:
       image: alpine:3.18
 
     steps:
-      - name: Install GHC, Cabal & static libs
+      - name: Install GHC, static libs & modern Cabal
         run: |
           apk add --no-cache \
-            ghc cabal musl-dev gmp-dev \
+            ghc musl-dev gmp-dev \
             zlib-dev zlib-static ncurses-dev ncurses-static \
-            libffi-dev git binutils
+            libffi-dev git binutils curl xz
+          curl -fL https://downloads.haskell.org/~cabal/cabal-install-3.12.1.0/cabal-install-3.12.1.0-aarch64-linux-alpine3_18.tar.xz \
+            | tar -xJ -C /usr/local/bin cabal
+          chmod +x /usr/local/bin/cabal
 
       - name: Clone Elm 0.19.1 compiler
         run: |
