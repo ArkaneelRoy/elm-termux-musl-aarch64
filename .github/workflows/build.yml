@@ -10,10 +10,10 @@ jobs:
   build-elm-arm64:
     runs-on: ubuntu-24.04-arm
     container:
-      image: alpine:3.14
+      image: alpine:3.18
 
     steps:
-      - name: Install GHC 8.10, static libs & modern Cabal
+      - name: Install GHC, static libs & modern Cabal
         run: |
           apk add --no-cache \
             ghc g++ musl-dev gmp-dev \
@@ -32,6 +32,7 @@ jobs:
         run: |
           cabal update
           cabal build exe:elm \
+            --index-state="2020-01-01T00:00:00Z" \
             --constraint="socks >= 0.6.1" \
             --allow-newer=base,ghc-prim,template-haskell,bytestring,containers,time,socks \
             --enable-executable-static \
