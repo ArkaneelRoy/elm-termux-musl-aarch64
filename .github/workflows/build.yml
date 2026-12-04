@@ -16,7 +16,7 @@ jobs:
       - name: Install GHC, static libs & modern Cabal
         run: |
           apk add --no-cache \
-            ghc musl-dev gmp-dev \
+            ghc g++ musl-dev gmp-dev \
             zlib-dev zlib-static ncurses-dev ncurses-static \
             libffi-dev git binutils curl xz
           curl -fL https://downloads.haskell.org/~cabal/cabal-install-3.12.1.0/cabal-install-3.12.1.0-aarch64-linux-alpine3_18.tar.xz \
