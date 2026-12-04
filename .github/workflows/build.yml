@@ -16,7 +16,7 @@ jobs:
       - name: Install GHC, Cabal & static libs
         run: |
           apk add --no-cache \
-            ghc cabal musl-dev gmp-dev gmp-static \
+            ghc cabal musl-dev gmp-dev \
             zlib-dev zlib-static ncurses-dev ncurses-static \
             libffi-dev git binutils
 
